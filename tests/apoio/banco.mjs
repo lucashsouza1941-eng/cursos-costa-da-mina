@@ -15,7 +15,8 @@ const NEON_SIMULADO = `
   create function auth.uid() returns uuid language sql stable as $$
     select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
   $$;
-  grant usage on schema auth to anonymous, authenticated;
+  -- como no Neon: o schema auth nasce sem USAGE para os papéis da Data API
+  -- (a migração concede ao authenticated)
   grant usage on schema public to anonymous, authenticated;
 `;
 

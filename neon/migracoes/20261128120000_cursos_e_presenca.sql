@@ -198,8 +198,11 @@ create index tentativas_busca_idx on public.tentativas (acao, chave, criado_em);
 
 -- Usuário logado na Data API. Fora dela (Neon Function, SQL Editor) não há
 -- JWT e o resultado é null, o que conta como "sistema" no histórico.
+-- security definer: o schema auth pertence a um papel interno do Neon e o
+-- authenticated não tem USAGE nele (nem dá para conceder); o dono do banco
+-- tem. O JWT é da sessão, então o resultado é o mesmo.
 create function public.usuario_atual() returns uuid
-language plpgsql stable set search_path = public, pg_temp as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
   return auth.uid();
 exception when others then
