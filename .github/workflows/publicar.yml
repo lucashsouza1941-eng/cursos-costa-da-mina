@@ -1,0 +1,85 @@
+# Publica o app de cursos no GitHub Pages a cada push na main.
+# Em pull requests para a main, roda os mesmos testes e o build, sem publicar.
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'pages' }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Tipos, banco, regras e fluxo completo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Tipos
+        run: npm run typecheck
+      - name: Banco e regras
+        run: npm test
+      - name: Inscrição, presença e painel no navegador (Neon falso)
+        run: npm run e2e:cursos
+
+  build:
+    name: Build e testes do app gerado
+    needs: testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm ci
+      - name: Build (exportação estática)
+        run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          # Só valores públicos (Settings → Variables).
+          # Senhas do banco e segredos da Neon Function NUNCA entram aqui.
+          NEXT_PUBLIC_NEON_URL: ${{ vars.PUBLIC_NEON_URL }}
+          NEXT_PUBLIC_CURSOS_API: ${{ vars.PUBLIC_CURSOS_API }}
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+          NEXT_PUBLIC_SITE_INSTITUTO: ${{ vars.PUBLIC_SITE_INSTITUTO }}
+      - name: Verificar o app gerado
+        run: node --test tests/build/*.test.mjs
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - name: Navegador (páginas, acessibilidade, larguras)
+        run: npm run e2e
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
