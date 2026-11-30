@@ -63,7 +63,7 @@ const ler = (caminho) => readFileSync(join(out, caminho), 'utf8');
 
 test('formulário de inscrição: rótulos, erros ligados, consentimento, sem CPF/RG', () => {
   const c = ler('index.html');
-  for (const id of ['nome', 'nascimento', 'whatsapp', 'email', 'bairro', 'disponibilidade', 'consentimento']) {
+  for (const id of ['nome', 'nascimento', 'whatsapp', 'email', 'bairro', 'consentimento']) {
     assert.match(c, new RegExp(`<label[^>]*for="${id}"`), `rótulo de ${id}`);
     assert.match(c, new RegExp(`aria-describedby="[^"]*erro-${id}`), `erro ligado a ${id}`);
   }

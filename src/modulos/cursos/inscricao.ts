@@ -101,7 +101,9 @@ async function iniciar(raiz: HTMLElement) {
       whatsapp: fd.get('whatsapp'),
       email: fd.get('email'),
       bairro: fd.get('bairro'),
-      disponibilidade: fd.get('disponibilidade'),
+      // Cada turma já tem dia e horário fixos: a pessoa não preenche
+      // disponibilidade; guardamos o horário da turma escolhida.
+      disponibilidade: turmas.find((t) => t.id === fd.get('turma'))?.dias_horarios || 'Horário da turma',
       consentimento: fd.get('consentimento') === 'on',
       site: fd.get('site'),
       iniciado_em: iniciadoEm,

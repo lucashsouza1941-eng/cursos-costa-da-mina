@@ -26,7 +26,7 @@ async function preencher(p, dados) {
   await esperar(1200);
 }
 
-const dadosBase = { nome: 'Joana Teste Silva', nascimento: '1990-06-01', whatsapp: '(11) 96666-1234', bairro: 'Cidade Ademar', disponibilidade: 'Sábados à tarde' };
+const dadosBase = { nome: 'Joana Teste Silva', nascimento: '1990-06-01', whatsapp: '(11) 96666-1234', bairro: 'Cidade Ademar' };
 
 test('inscrição válida mostra a confirmação com código e recebe o foco', async () => {
   const p = await amb.novaPagina({ largura: 375 });
@@ -56,7 +56,7 @@ test('erros de preenchimento: resumo com links e campos marcados', async () => {
   }));
   assert.ok(r.focoNoResumo);
   assert.match(r.resumo, /Corrija \d+ campos/);
-  for (const id of ['nome', 'nascimento', 'whatsapp', 'bairro', 'disponibilidade', 'consentimento']) assert.ok(r.invalidos.includes(id), id);
+  for (const id of ['nome', 'nascimento', 'whatsapp', 'bairro', 'consentimento']) assert.ok(r.invalidos.includes(id), id);
   await p.close();
 });
 

@@ -112,17 +112,6 @@ export default function PaginaCursos() {
               <p className="erro-campo" id="erro-bairro" />
             </div>
 
-            <div className="campo">
-              <label htmlFor="disponibilidade">
-                Disponibilidade de horário <span aria-hidden="true">*</span>
-              </label>
-              <textarea className="entrada" id="disponibilidade" name="disponibilidade" required maxLength={500} aria-describedby="dica-disponibilidade erro-disponibilidade" />
-              <p className="dica" id="dica-disponibilidade">
-                Em quais dias e horários você consegue participar? Por exemplo: “domingos de manhã”.
-              </p>
-              <p className="erro-campo" id="erro-disponibilidade" />
-            </div>
-
             <div className="aviso finalidade">
               <h3>Para que usamos seus dados</h3>
               <p>
